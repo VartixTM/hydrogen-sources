@@ -6,7 +6,9 @@
 //   OPENROUTER_API_KEY  — ключ OpenRouter (sk-or-v1-...)
 //   PROXY_PASSWORD      — пароль, который введён в приложении (Настройки → Пароль прокси)
 
-export const config = { runtime: 'edge' };
+// Регион Франкфурт (fra1). Меняет только место выполнения функции.
+// Указан, потому что с ним прокси стабильно доступен из Польши.
+export const config = { runtime: 'edge', regions: ['fra1'] };
 
 const UPSTREAM_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const ALLOWED_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
