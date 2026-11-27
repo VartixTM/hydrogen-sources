@@ -17,9 +17,13 @@ struct ChatView: View {
                 )
             }
             .background(Theme.background.ignoresSafeArea())
-            .navigationTitle("HydrogenChat")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("HydrogenChat")
+                        .font(Theme.displayFont(size: 17))
+                        .foregroundColor(Theme.assistantText)
+                }
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button { viewModel.clear() } label: {
                         Image(systemName: "square.and.pencil")

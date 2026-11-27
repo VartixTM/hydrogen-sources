@@ -20,6 +20,16 @@ enum Theme {
     static let codeFont = Font.system(size: 13, design: .monospaced)
     static let uiFont = Font.system(size: 15, weight: .regular, design: .default)
 
+    /// Anthropic Serif Display Bold (файл из UIAppFonts). Заголовки.
+    static func displayFont(size: CGFloat) -> Font {
+        Font.custom("AnthropicSerifDisplay-Bold", size: size)
+    }
+
+    /// Anthropic Serif Bold (файл из UIAppFonts). Жирный акцент.
+    static func serifBoldFont(size: CGFloat) -> Font {
+        Font.custom("AnthropicSerif-Bold", size: size)
+    }
+
     static let bubbleRadius: CGFloat = 18
     static let inputRadius: CGFloat = 22
 }

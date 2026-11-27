@@ -24,6 +24,9 @@ targets:
         CFBundleDisplayName: HydrogenChat
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "1"
+        UIAppFonts:
+          - AnthropicSerif-Bold.ttf
+          - AnthropicSerifDisplay-Bold.otf
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

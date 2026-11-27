@@ -66,7 +66,9 @@ open HydrogenChat.xcodeproj
 
 ## Шрифты
 
-Шрифты Anthropic (Styrene B, Tiempos) коммерческие и не бандлятся. Используются системные: SF Pro (интерфейс), New York / serif (текст), SF Mono (код). Чтобы подключить другие, добавьте файлы в проект, перечислите в `UIAppFonts` и поменяйте `Theme.swift`.
+В проект добавлены `AnthropicSerif-Bold.ttf` и `AnthropicSerifDisplay-Bold.otf` (`HydrogenChat/Resources/Fonts/`), подключены через `UIAppFonts` в `project.yml`. Используются в `Theme.displayFont` (заголовок) и `Theme.serifBoldFont`. Остальной текст — системные шрифты: SF Pro (интерфейс), New York / serif (текст), SF Mono (код).
+
+Лицензия на шрифты Anthropic нужна для распространения. Если репозиторий публичный, файлы шрифтов из него лучше убрать.
 
 ## Структура
 
