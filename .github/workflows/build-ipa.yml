@@ -1,0 +1,49 @@
+name: Build unsigned IPA
+
+# Ручной запуск только. Автозапуск по push отключён намеренно —
+# включить можно, добавив в on: блок `push: branches: [main]`.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build archive (unsigned)
+        run: |
+          xcodebuild archive \
+            -project HydrogenChat.xcodeproj \
+            -scheme HydrogenChat \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "$RUNNER_TEMP/HydrogenChat.xcarchive" \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="$RUNNER_TEMP/HydrogenChat.xcarchive/Products/Applications/HydrogenChat.app"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qr HydrogenChat-unsigned.ipa Payload
+          mv HydrogenChat-unsigned.ipa "$GITHUB_WORKSPACE/"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HydrogenChat-unsigned
+          path: HydrogenChat-unsigned.ipa
+          retention-days: 14
