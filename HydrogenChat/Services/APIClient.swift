@@ -33,8 +33,8 @@ enum APIError: LocalizedError {
 
 /// Абстракция сетевого клиента: direct (ключ из Keychain) или proxy (без ключа).
 struct APIClient {
-    /// Адрес эндпоинта прокси. Подставьте свой после деплоя на Vercel.
-    static let proxyURL = URL(string: "https://YOUR-PROJECT.vercel.app/api/chat")!
+    /// Адрес эндпоинта прокси на Vercel. Пароль вводится в приложении (Настройки), в коде его нет.
+    static let proxyURL = URL(string: "https://hydrogen-sources-proxy.vercel.app/api/chat")!
     static let openRouterURL = URL(string: "https://openrouter.ai/api/v1/chat/completions")!
 
     var mode: APIMode = .proxy
