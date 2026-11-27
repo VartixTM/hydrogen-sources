@@ -12,12 +12,24 @@ struct InputBar: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 10) {
-            TextField("Сообщение", text: $text, axis: .vertical)
-                .font(Theme.uiFont)
-                .lineLimit(1...6)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(Theme.inputBackground)
+            // TextEditor вместо TextField(axis:) — последний доступен только с iOS 16.
+            ZStack(alignment: .topLeading) {
+                if text.isEmpty {
+                    Text("Сообщение")
+                        .font(Theme.uiFont)
+                        .foregroundColor(Theme.secondaryText)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 14)
+                        .allowsHitTesting(false)
+                }
+                TextEditor(text: $text)
+                    .font(Theme.uiFont)
+                    .frame(minHeight: 44, maxHeight: 130)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Color.clear)
+            }
+            .background(Theme.inputBackground)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.inputRadius, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: Theme.inputRadius, style: .continuous)
