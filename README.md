@@ -1,4 +1,4 @@
-# HydrogenChat
+# Hydrogen
 
 iOS-клиент AI-чата на SwiftUI (iOS 15.0+). Работает через OpenRouter, модель `nvidia/nemotron-3.5-super-vl:free`. Стриминг ответа по SSE, Markdown с блоками кода, копирование.
 

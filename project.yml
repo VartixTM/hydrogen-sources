@@ -21,7 +21,7 @@ targets:
     info:
       path: HydrogenChat/Info.plist
       properties:
-        CFBundleDisplayName: HydrogenChat
+        CFBundleDisplayName: Hydrogen
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "1"
         UIAppFonts:
