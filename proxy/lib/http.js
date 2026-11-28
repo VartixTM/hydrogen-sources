@@ -1,6 +1,4 @@
-// Общие помощники для всех API-маршрутов (Edge runtime).
-
-export const CONFIRM_PHRASE = "I'm sure, I'm deleting all chat histories!";
+// Общие помощники для API-маршрутов (Edge runtime).
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -36,7 +34,7 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
-// Пароль приложения (вшит в сборку). Без него сервер не отвечает ни на один маршрут.
+// Пароль приложения (вшит в сборку). Без него сервер не отвечает.
 export function requireApp(req) {
   const expected = process.env.PROXY_PASSWORD;
   const given = req.headers.get('x-proxy-password') ?? '';

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Чаты пользователя: список, открытие, отправка сообщений, сохранение на сервере.
+/// Чаты: список, открытие, отправка сообщений и сохранение в файлы на iPhone.
 @MainActor
 final class ChatViewModel: ObservableObject {
     @Published private(set) var chats: [ChatSummary] = []
@@ -14,12 +14,8 @@ final class ChatViewModel: ObservableObject {
 
     // MARK: Список и навигация
 
-    func loadChats() async {
-        do {
-            chats = try await Backend.listChats()
-        } catch {
-            report(error)
-        }
+    func loadChats() {
+        chats = ChatStore.list()
     }
 
     func newChat() {
@@ -29,10 +25,10 @@ final class ChatViewModel: ObservableObject {
         pendingAttachment = nil
     }
 
-    func open(_ summary: ChatSummary) async {
+    func open(_ summary: ChatSummary) {
         stop()
         do {
-            let detail = try await Backend.getChat(id: summary.id)
+            let detail = try ChatStore.load(id: summary.id)
             currentChatID = detail.id
             messages = detail.messages.map { stored in
                 ChatMessage(
@@ -48,32 +44,18 @@ final class ChatViewModel: ObservableObject {
         }
     }
 
-    func delete(_ summary: ChatSummary) async {
-        do {
-            try await Backend.deleteChat(id: summary.id)
-            if currentChatID == summary.id { newChat() }
-            chats.removeAll { $0.id == summary.id }
-        } catch {
-            report(error)
-        }
+    func delete(_ summary: ChatSummary) {
+        ChatStore.delete(id: summary.id)
+        if currentChatID == summary.id { newChat() }
+        loadChats()
     }
 
-    /// Удаляет все чаты (после подтверждения фразой в Аккаунте).
-    func deleteAll() async {
-        do {
-            try await Backend.deleteAllChats()
-            newChat()
-            chats = []
-        } catch {
-            report(error)
-        }
-    }
-
-    /// Сбрасывает всё при выходе из аккаунта.
-    func reset() {
+    /// Удаляет все чаты (после подтверждения фразой в Настройках).
+    func deleteAll() {
         stop()
-        chats = []
+        ChatStore.deleteAll()
         newChat()
+        loadChats()
     }
 
     // MARK: Отправка
@@ -116,7 +98,7 @@ final class ChatViewModel: ObservableObject {
             guard currentChatID == chatID else { return }
             removeEmptyAssistantPlaceholder()
             finishAssistant()
-            await save(chatID: chatID)
+            persist(chatID: chatID)
         }
     }
 
@@ -146,7 +128,7 @@ final class ChatViewModel: ObservableObject {
         }
     }
 
-    private func save(chatID: String) async {
+    private func persist(chatID: String) {
         let stored = messages
             .filter { !$0.isStreaming }
             .map {
@@ -158,9 +140,11 @@ final class ChatViewModel: ObservableObject {
                 )
             }
         guard !stored.isEmpty else { return }
+
+        let detail = ChatDetail(id: chatID, title: makeTitle(), messages: stored, updatedAt: Date())
         do {
-            try await Backend.saveChat(id: chatID, title: makeTitle(), messages: stored)
-            await loadChats()
+            try ChatStore.save(detail)
+            loadChats()
         } catch {
             report(error)
         }

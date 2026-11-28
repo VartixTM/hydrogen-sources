@@ -1,24 +1,13 @@
 import Foundation
 
-/// Ответ /api/auth/login и /api/auth/register.
-struct AuthResponse: Decodable {
-    let token: String
-    let username: String
-}
-
-/// Ответ /api/auth/me.
-struct MeResponse: Decodable {
-    let username: String
-}
-
-/// Элемент списка чатов (drawer и вкладка).
+/// Элемент списка чатов (drawer и настройки).
 struct ChatSummary: Codable, Identifiable, Equatable {
     let id: String
     let title: String
-    let updatedAt: String
+    let updatedAt: Date
 }
 
-/// Сообщение в том виде, как оно хранится на сервере.
+/// Сообщение в файле чата.
 struct StoredMessage: Codable {
     var role: String
     var text: String
@@ -26,20 +15,10 @@ struct StoredMessage: Codable {
     var attachmentContent: String?
 }
 
-/// Полный чат с сообщениями.
+/// Полный чат: один файл на диске.
 struct ChatDetail: Codable {
     let id: String
     let title: String
     let messages: [StoredMessage]
-}
-
-/// Тело PUT /api/chats.
-struct SaveChatBody: Encodable {
-    let title: String
-    let messages: [StoredMessage]
-}
-
-/// Простой ответ {"ok": true}.
-struct OKResponse: Decodable {
-    let ok: Bool
+    let updatedAt: Date
 }

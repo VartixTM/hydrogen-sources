@@ -1,8 +1,7 @@
 import { route, requireApp, readJson, HttpError } from '../lib/http.js';
-import { currentUser } from '../lib/auth.js';
 
 // Стриминг ответа OpenRouter. Ключ OpenRouter только в переменных окружения Vercel.
-// Запрос принимается только от авторизованного пользователя (Bearer-токен сессии).
+// Доступ только с паролем приложения (X-Proxy-Password). Аккаунтов нет.
 
 export const config = { runtime: 'edge', regions: ['fra1'] };
 
@@ -15,9 +14,6 @@ export default route(async (req) => {
 
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) throw new HttpError(500, 'Сервер не настроен: нет ключа OpenRouter');
-
-  const user = await currentUser(req);
-  if (!user) throw new HttpError(401, 'Нужно войти в аккаунт');
 
   const body = await readJson(req, 400_000);
   if (body.model !== ALLOWED_MODEL) throw new HttpError(400, 'Модель не разрешена');

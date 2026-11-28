@@ -5,8 +5,7 @@ import UIKit
 /// карточка ввода внизу с кнопкой вложения.
 struct ChatView: View {
     @ObservedObject var viewModel: ChatViewModel
-    let onOpenAccount: () -> Void
-    @EnvironmentObject private var session: SessionStore
+    let onOpenSettings: () -> Void
 
     @State private var inputText = ""
     @State private var drawerOpen = false
@@ -27,15 +26,14 @@ struct ChatView: View {
 
                 DrawerView(
                     viewModel: viewModel,
-                    username: session.username,
                     onClose: { setDrawer(false) },
                     onNewChat: {
                         viewModel.newChat()
                         setDrawer(false)
                     },
-                    onOpenAccount: {
+                    onOpenSettings: {
                         setDrawer(false)
-                        onOpenAccount()
+                        onOpenSettings()
                     }
                 )
                 .frame(width: drawerWidth)
@@ -117,16 +115,12 @@ struct ChatView: View {
                 .scaledToFit()
                 .frame(width: 96, height: 96)
 
-            Text(greetingText)
+            Text("Welcome")
                 .font(Theme.serifBoldFont(size: 28))
                 .foregroundColor(Theme.greetingText)
                 .multilineTextAlignment(.center)
                 .frame(width: 318)
         }
-    }
-
-    private var greetingText: String {
-        session.username.map { "Welcome, \($0)" } ?? "Welcome"
     }
 
     private var messageList: some View {
@@ -209,7 +203,7 @@ struct ChatView: View {
         }
     }
 
-    /// Клавиатура не должна открываться сама при запуске.
+    /// Клавиатура не открывается сама при запуске.
     private func hideKeyboard() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }

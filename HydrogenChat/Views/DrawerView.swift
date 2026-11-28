@@ -1,12 +1,11 @@
 import SwiftUI
 
-/// Боковое меню по макету: заголовок, поиск, список чатов, строка пользователя внизу.
+/// Боковое меню по макету: заголовок, поиск, список чатов, строка «Настройки» внизу.
 struct DrawerView: View {
     @ObservedObject var viewModel: ChatViewModel
-    let username: String?
     let onClose: () -> Void
     let onNewChat: () -> Void
-    let onOpenAccount: () -> Void
+    let onOpenSettings: () -> Void
 
     @State private var search = ""
 
@@ -67,14 +66,13 @@ struct DrawerView: View {
 
             Divider()
 
-            Button(action: onOpenAccount) {
+            Button(action: onOpenSettings) {
                 HStack(spacing: 10) {
-                    Image("HydrogenLogo")
-                        .resizable()
-                        .scaledToFill()
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 16))
+                        .foregroundColor(Theme.iconDefault)
                         .frame(width: 28, height: 28)
-                        .clipShape(Circle())
-                    Text(username ?? "")
+                    Text("Настройки")
                         .font(.system(size: 15, weight: .medium))
                         .foregroundColor(Theme.iconDefault)
                     Spacer()
@@ -108,10 +106,8 @@ struct DrawerView: View {
     private func chatRow(_ chat: ChatSummary) -> some View {
         let isCurrent = chat.id == viewModel.currentChatID
         return Button {
-            Task {
-                await viewModel.open(chat)
-                onClose()
-            }
+            viewModel.open(chat)
+            onClose()
         } label: {
             Text(chat.title)
                 .font(.system(size: 15))
@@ -132,7 +128,7 @@ struct DrawerView: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button(role: .destructive) {
-                Task { await viewModel.delete(chat) }
+                viewModel.delete(chat)
             } label: {
                 Label("Удалить чат", systemImage: "trash")
             }

@@ -10,7 +10,9 @@ struct HydrogenChatApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            // Макет светлый, тёмной темы в Figma нет.
+            MainTabView()
+                .preferredColorScheme(.light)
         }
     }
 }

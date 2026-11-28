@@ -4,9 +4,9 @@ iOS-клиент AI-чата на SwiftUI (iOS 15.0+). Работает чере
 
 ## Как устроен доступ к API
 
-Приложение ходит только на свой бэкенд на Vercel (папка `proxy/`). Ключ OpenRouter, база пользователей и чаты лежат на сервере. В приложении вшит только пароль приложения (секрет `PROXY_PASSWORD`), режимов сети и ключей в настройках нет.
+Приложение ходит только на прокси на Vercel (папка `proxy/`). Ключ OpenRouter лежит на сервере. В приложении вшит только пароль приложения (секрет `PROXY_PASSWORD`). Аккаунтов нет.
 
-Бэкенд: регистрация и вход, сессии, хранение чатов в Postgres, стриминг ответа модели. Описание маршрутов и настройка: `proxy/README.md`.
+Чаты хранятся на iPhone: по одному JSON-файлу на чат в папке **Hydrogen** приложения «Файлы». Удалить все чаты можно во вкладке «Настройки» с подтверждением. Описание прокси: `proxy/README.md`.
 
 ## Сборка
 
@@ -44,7 +44,7 @@ open HydrogenChat.xcodeproj
 
 1. Скачать `HydrogenChat-unsigned.ipa` из артефактов workflow.
 2. Подписать через AltStore, SideStore или ESign.
-3. Войти или зарегистрироваться в приложении. Пароль приложения вшит в сборку из секрета `PROXY_PASSWORD`, вводить его не нужно.
+3. Пароль приложения вшит в сборку из секрета `PROXY_PASSWORD`. Ничего вводить не нужно, входа нет.
 
 ### Секрет PROXY_PASSWORD
 
@@ -62,12 +62,13 @@ GitHub → репозиторий → **Settings → Secrets and variables → A
 
 ```
 HydrogenChat/
-├── App/            точка входа
-├── Models/         ChatMessage
-├── ViewModels/     ChatViewModel (стриминг, ошибки, режим)
-├── Views/          ChatView, MessageBubble, InputBar, SettingsView, Theme
-├── Services/       APIClient (режимы), OpenRouterService (SSE), KeychainManager
-├── Markdown/       лёгкий рендерер Markdown и блоков кода
+├── App/            точка входа (HydrogenChatApp)
+├── Models/         ChatMessage, ChatModels
+├── ViewModels/     ChatViewModel (чаты, стриминг)
+├── Views/          MainTabView, ChatView, DrawerView, MessageBubble, InputBar, SettingsView, Theme
+├── Services/       Backend (сеть), OpenRouterService (SSE), ChatStore (файлы чатов),
+│                   AttachmentReader (файлы и фото), EmbeddedSecrets (генерируется в CI)
+├── Markdown/       рендерер Markdown и блоков кода
 └── Resources/      SystemPrompt.swift
 ```
 
