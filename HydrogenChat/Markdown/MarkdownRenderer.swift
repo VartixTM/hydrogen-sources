@@ -66,14 +66,57 @@ struct MarkdownView: View {
             ForEach(Array(MarkdownParser.parse(source).enumerated()), id: \.offset) { _, block in
                 switch block {
                 case .text(let text):
-                    Text(MarkdownParser.attributed(text))
-                        .font(Theme.bodyFont)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    TextBlockView(text: text)
                 case .code(let language, let body):
                     CodeBlockView(language: language, code: body)
                 }
             }
+        }
+    }
+}
+
+/// Текстовый блок построчно: заголовки (#), списки (- / *), цитаты (>), остальное как абзац.
+struct TextBlockView: View {
+    let text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, raw in
+                line(raw)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func line(_ raw: String) -> some View {
+        let trimmed = raw.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty {
+            Color.clear.frame(height: 6)
+        } else if trimmed.hasPrefix("#") {
+            let title = String(trimmed.drop(while: { $0 == "#" })).trimmingCharacters(in: .whitespaces)
+            Text(MarkdownParser.attributed(title))
+                .font(.system(size: 20, weight: .bold, design: .serif))
+                .textSelection(.enabled)
+        } else if trimmed.hasPrefix("- ") || trimmed.hasPrefix("* ") {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("•").font(Theme.bodyFont)
+                Text(MarkdownParser.attributed(String(trimmed.dropFirst(2))))
+                    .font(Theme.bodyFont)
+                    .textSelection(.enabled)
+            }
+        } else if trimmed.hasPrefix(">") {
+            HStack(alignment: .top, spacing: 10) {
+                Rectangle().fill(Theme.border).frame(width: 3)
+                Text(MarkdownParser.attributed(String(trimmed.dropFirst()).trimmingCharacters(in: .whitespaces)))
+                    .font(Theme.bodyFont)
+                    .foregroundColor(Theme.secondaryText)
+                    .textSelection(.enabled)
+            }
+        } else {
+            Text(MarkdownParser.attributed(raw))
+                .font(Theme.bodyFont)
+                .textSelection(.enabled)
         }
     }
 }

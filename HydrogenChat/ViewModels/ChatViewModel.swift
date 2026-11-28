@@ -37,8 +37,13 @@ final class ChatViewModel: ObservableObject {
                 }
                 finishAssistant()
             } catch {
-                let apiError = APIClient.map(error)
-                errorMessage = apiError.errorDescription
+                // Остановка пользователем не ошибка, алерт не показываем.
+                let cancelled = Task.isCancelled
+                    || error is CancellationError
+                    || (error as? URLError)?.code == .cancelled
+                if !cancelled {
+                    errorMessage = APIClient.map(error).errorDescription
+                }
                 removeEmptyAssistantPlaceholder()
                 finishAssistant()
             }

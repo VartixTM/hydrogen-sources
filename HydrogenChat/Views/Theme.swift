@@ -1,51 +1,58 @@
 import SwiftUI
-import UIKit
 
-/// Дизайн-токены: цвета, шрифты, радиусы.
-/// Значения — ориентир под стиль Claude; при наличии макета Figma сверьте и поправьте.
-/// Шрифты Anthropic (Styrene B / Tiempos) коммерческие, поэтому используются
-/// системные fallback: SF Pro (UI), New York / serif (текст), SF Mono (код).
+/// Дизайн-токены из Figma (светлая тема, экран Welcome).
+/// Hex-значения взяты из переменных Figma (sds-color-*) и макета.
 enum Theme {
-    static let accent = Color(light: 0xC96442, dark: 0xD97757)
-    static let background = Color(light: 0xF5F4EE, dark: 0x262624)
-    static let userBubble = Color(light: 0xE9E6DC, dark: 0x3A3936)
-    static let assistantText = Color(light: 0x1F1E1D, dark: 0xEDEBE6)
-    static let secondaryText = Color(light: 0x6B6A66, dark: 0x9C9A92)
-    static let border = Color(light: 0xDDDAD0, dark: 0x3D3C38)
-    static let inputBackground = Color(light: 0xFFFFFF, dark: 0x30302E)
-    static let codeBackground = Color(light: 0x1F1E1D, dark: 0x1A1A19)
-    static let codeHeader = Color(light: 0x2D2C2A, dark: 0x262624)
-    static let codeText = Color(light: 0xF5F4EE, dark: 0xEDEBE6)
+    // Фон: радиальный градиент
+    static let gradientCenter = Color.white
+    static let gradientMid = Color(hex: 0xFAFAFA)
+    static let gradientEdge = Color(hex: 0xE9E9E9)
 
+    // Текст и иконки
+    static let greetingText = Color(hex: 0x1A1A1F).opacity(0.7)
+    static let iconDefault = Color(hex: 0x1E1E1E)
+    static let placeholder = Color(hex: 0xB3B3B3)
+    static let secondaryText = Color(hex: 0x7A7A7A)
+    static let assistantText = Color(hex: 0x1E1E1E)
+
+    // Поверхности
+    static let inputBackground = Color.white
+    static let border = Color(hex: 0xD9D9D9)
+    static let disabledFill = Color(hex: 0xD9D9D9)
+    static let disabledIcon = Color(hex: 0xB3B3B3)
+    static let fabFill = Color(hex: 0xEADDFF)
+    // Пузыри сообщений в макете не описаны: используем нейтральные токены.
+    static let userBubble = Color(hex: 0xF2F2F2)
+
+    // Блоки кода
+    static let codeBackground = Color(hex: 0x1E1E1E)
+    static let codeHeader = Color(hex: 0x2B2B2B)
+    static let codeText = Color(hex: 0xF5F5F5)
+
+    // Шрифты
     static let bodyFont = Font.system(size: 17, design: .serif)
     static let codeFont = Font.system(size: 13, design: .monospaced)
-    static let uiFont = Font.system(size: 15, weight: .regular, design: .default)
+    static let uiFont = Font.system(size: 16)
 
-    /// Anthropic Serif Display Bold (файл из UIAppFonts). Заголовки.
     static func displayFont(size: CGFloat) -> Font {
         Font.custom("AnthropicSerifDisplay-Bold", size: size)
     }
 
-    /// Anthropic Serif Bold (файл из UIAppFonts). Жирный акцент.
     static func serifBoldFont(size: CGFloat) -> Font {
         Font.custom("AnthropicSerif-Bold", size: size)
     }
 
-    static let bubbleRadius: CGFloat = 18
-    static let inputRadius: CGFloat = 22
+    static let bubbleRadius: CGFloat = 16
+    static let inputRadius: CGFloat = 16
 }
 
 extension Color {
-    /// Цвет с разными значениями для светлой и тёмной темы.
-    init(light: UInt32, dark: UInt32) {
-        self.init(UIColor { trait in
-            let hex = trait.userInterfaceStyle == .dark ? dark : light
-            return UIColor(
-                red: CGFloat((hex >> 16) & 0xFF) / 255,
-                green: CGFloat((hex >> 8) & 0xFF) / 255,
-                blue: CGFloat(hex & 0xFF) / 255,
-                alpha: 1
-            )
-        })
+    /// Цвет из hex-значения, например Color(hex: 0xEADDFF).
+    init(hex: UInt32) {
+        self.init(
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
     }
 }

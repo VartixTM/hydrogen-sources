@@ -44,7 +44,9 @@ struct APIClient {
         var request: URLRequest
         switch mode {
         case .proxy:
-            guard let password = KeychainManager.read(.proxyPassword), !password.isEmpty else {
+            // Сначала пароль, вшитый в сборку через CI. Если его нет, берём из Keychain (введён в настройках).
+            guard let password = EmbeddedSecrets.proxyPassword ?? KeychainManager.read(.proxyPassword),
+                  !password.isEmpty else {
                 throw APIError.missingCredentials
             }
             request = URLRequest(url: APIClient.proxyURL)

@@ -8,6 +8,8 @@ struct SettingsView: View {
     @State private var openRouterKey = ""
     @State private var saveMessage: String?
 
+    private var passwordIsEmbedded: Bool { EmbeddedSecrets.proxyPassword != nil }
+
     var body: some View {
         NavigationView {
             Form {
@@ -20,10 +22,17 @@ struct SettingsView: View {
                 }
 
                 if mode == .proxy {
-                    Section(header: Text("Прокси"), footer: Text("Пароль хранится в Keychain на устройстве.")) {
-                        SecureField("Пароль прокси", text: $proxyPassword)
-                        Button("Сохранить пароль") {
-                            save(proxyPassword, for: .proxyPassword)
+                    Section(
+                        header: Text("Прокси"),
+                        footer: Text(passwordIsEmbedded
+                                     ? "Пароль вшит в сборку, вводить ничего не нужно."
+                                     : "Пароль в сборку не вшит, введите его здесь. Он хранится в Keychain.")
+                    ) {
+                        if !passwordIsEmbedded {
+                            SecureField("Пароль прокси", text: $proxyPassword)
+                            Button("Сохранить пароль") {
+                                save(proxyPassword, for: .proxyPassword)
+                            }
                         }
                     }
                 } else {
@@ -58,7 +67,7 @@ struct SettingsView: View {
     private func save(_ value: String, for key: KeychainManager.Key) {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            saveMessage = "Поле пустое — ничего не сохранено."
+            saveMessage = "Поле пустое, ничего не сохранено."
             return
         }
         saveMessage = KeychainManager.save(trimmed, for: key) ? "Сохранено." : "Не удалось сохранить в Keychain."

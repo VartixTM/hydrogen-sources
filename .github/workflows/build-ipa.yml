@@ -16,6 +16,11 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      - name: Embed proxy password (encoded, not committed)
+        env:
+          PROXY_PASSWORD: ${{ secrets.PROXY_PASSWORD }}
+        run: python3 scripts/embed_secrets.py HydrogenChat/Services/EmbeddedSecrets.swift
+
       - name: Generate Xcode project
         run: xcodegen generate
 

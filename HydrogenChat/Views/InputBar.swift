@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// Карточка ввода «Ask Hydrogen» из макета: белая карточка 16pt, бордер #D9D9D9,
+/// кнопка вложения слева и кнопка отправки справа (disabled, пока поле пустое).
 struct InputBar: View {
     @Binding var text: String
     let isGenerating: Bool
@@ -11,45 +13,61 @@ struct InputBar: View {
     }
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            // TextEditor вместо TextField(axis:) — последний доступен только с iOS 16.
+        VStack(alignment: .leading, spacing: 0) {
+            // Поле ввода. TextEditor вместо TextField(axis:), так как он доступен с iOS 15.
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
-                    Text("Сообщение")
+                    Text("Ask Hydrogen")
                         .font(Theme.uiFont)
-                        .foregroundColor(Theme.secondaryText)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 14)
+                        .foregroundColor(Theme.placeholder)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 16)
                         .allowsHitTesting(false)
                 }
                 TextEditor(text: $text)
                     .font(Theme.uiFont)
-                    .frame(minHeight: 44, maxHeight: 130)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
+                    .foregroundColor(Theme.iconDefault)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 8)
                     .background(Color.clear)
             }
-            .background(Theme.inputBackground)
-                .clipShape(RoundedRectangle(cornerRadius: Theme.inputRadius, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: Theme.inputRadius, style: .continuous)
-                        .stroke(Theme.border, lineWidth: 1)
-                )
+            .frame(minHeight: 56, maxHeight: 130)
 
-            Button(action: isGenerating ? onStop : onSend) {
-                Image(systemName: isGenerating ? "stop.fill" : "arrow.up")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.white)
-                    .frame(width: 34, height: 34)
-                    .background(
-                        Circle().fill(isGenerating || canSend ? Theme.accent : Theme.secondaryText.opacity(0.4))
-                    )
+            HStack {
+                // Вложение пока не реализовано, кнопка есть в макете.
+                Button(action: {}) {
+                    Image(systemName: "doc.badge.plus")
+                        .font(.system(size: 18))
+                        .foregroundColor(Theme.iconDefault)
+                        .frame(width: 32, height: 32)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                Button(action: isGenerating ? onStop : onSend) {
+                    Image(systemName: isGenerating ? "stop.fill" : "arrow.up")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(canSend || isGenerating ? Color.white : Theme.disabledIcon)
+                        .frame(width: 32, height: 32)
+                        .background(
+                            Circle().fill(canSend || isGenerating ? Theme.iconDefault : Theme.disabledFill)
+                        )
+                }
+                .buttonStyle(.plain)
+                .disabled(!canSend && !isGenerating)
+                .accessibilityLabel(isGenerating ? "Остановить" : "Отправить")
             }
-            .disabled(!isGenerating && !canSend)
-            .accessibilityLabel(isGenerating ? "Остановить" : "Отправить")
+            .padding(.horizontal, 12)
+            .padding(.bottom, 12)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Theme.background)
+        .background(
+            RoundedRectangle(cornerRadius: Theme.inputRadius, style: .continuous)
+                .fill(Theme.inputBackground)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.inputRadius, style: .continuous)
+                .stroke(Theme.border, lineWidth: 1)
+        )
     }
 }
