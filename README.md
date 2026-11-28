@@ -4,27 +4,9 @@ iOS-клиент AI-чата на SwiftUI (iOS 15.0+). Работает чере
 
 ## Как устроен доступ к API
 
-Приложение по умолчанию ходит на **прокси на Vercel**. Ключ OpenRouter лежит только в переменных окружения прокси, в iOS-коде ключа нет.
+Приложение ходит только на свой бэкенд на Vercel (папка `proxy/`). Ключ OpenRouter, база пользователей и чаты лежат на сервере. В приложении вшит только пароль приложения (секрет `PROXY_PASSWORD`), режимов сети и ключей в настройках нет.
 
-Режимы выбираются в экране настроек (шестерёнка):
-
-| Режим | Что уходит с устройства | Где хранится секрет |
-|---|---|---|
-| Прокси (по умолчанию) | Пароль прокси в заголовке `X-Proxy-Password` | Пароль в Keychain, ключ OpenRouter на Vercel |
-| Напрямую | API-ключ OpenRouter в `Authorization` | Ключ в Keychain устройства |
-
-### Контракт прокси
-
-Приложение шлёт `POST https://<ваш-проект>.vercel.app/api/chat` с телом
-`{"model": "nvidia/nemotron-3.5-super-vl:free", "messages": [...], "stream": true}`
-и заголовками `X-Proxy-Password`, `Content-Type: application/json`, `Accept: text/event-stream`.
-
-Прокси должен:
-1. Сверить `X-Proxy-Password` с переменной окружения на Vercel, иначе вернуть 401.
-2. Добавить `Authorization: Bearer $OPENROUTER_API_KEY` и переслать тело на `https://openrouter.ai/api/v1/chat/completions`.
-3. Отдать SSE-поток как есть (без буферизации), с `Content-Type: text/event-stream`.
-
-Адрес прокси задаётся в `HydrogenChat/Services/APIClient.swift` (`proxyURL`). Сейчас стоит заглушка `YOUR-PROJECT.vercel.app`.
+Бэкенд: регистрация и вход, сессии, хранение чатов в Postgres, стриминг ответа модели. Описание маршрутов и настройка: `proxy/README.md`.
 
 ## Сборка
 
@@ -62,7 +44,7 @@ open HydrogenChat.xcodeproj
 
 1. Скачать `HydrogenChat-unsigned.ipa` из артефактов workflow.
 2. Подписать через AltStore, SideStore или ESign.
-3. Пароль прокси вшит в сборку, если в репозитории задан секрет `PROXY_PASSWORD` (см. ниже). Ничего вводить не нужно. Если секрета нет, пароль вводится в настройках. В режиме «Напрямую» вводится ключ OpenRouter.
+3. Войти или зарегистрироваться в приложении. Пароль приложения вшит в сборку из секрета `PROXY_PASSWORD`, вводить его не нужно.
 
 ### Секрет PROXY_PASSWORD
 

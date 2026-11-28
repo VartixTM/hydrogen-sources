@@ -1,42 +1,57 @@
 import SwiftUI
+import UIKit
 
-/// Главный экран по макету Figma «HydrogenChat / Mobile Chat»:
-/// радиальный фон, приветствие с логотипом по центру, карточка ввода внизу,
-/// кнопка меню (FAB) слева вверху. Когда есть сообщения, приветствие уходит, появляется лента.
+/// Экран чата по макету: боковое меню слева, приветствие с логотипом, лента сообщений,
+/// карточка ввода внизу с кнопкой вложения.
 struct ChatView: View {
-    @StateObject private var viewModel = ChatViewModel()
+    @ObservedObject var viewModel: ChatViewModel
+    let onOpenAccount: () -> Void
+    @EnvironmentObject private var session: SessionStore
+
     @State private var inputText = ""
-    @State private var showSettings = false
+    @State private var drawerOpen = false
+    @State private var showFileImporter = false
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            backgroundGradient
+        GeometryReader { geo in
+            let drawerWidth = geo.size.width * 0.64
 
-            VStack(spacing: 0) {
-                if viewModel.messages.isEmpty {
-                    Spacer()
-                    greeting
-                    Spacer()
-                } else {
-                    messageList
+            ZStack(alignment: .leading) {
+                mainContent
+
+                if drawerOpen {
+                    Color.black.opacity(0.15)
+                        .ignoresSafeArea()
+                        .onTapGesture { setDrawer(false) }
                 }
 
-                InputBar(
-                    text: $inputText,
-                    isGenerating: viewModel.isGenerating,
-                    onSend: sendCurrentText,
-                    onStop: viewModel.stop
+                DrawerView(
+                    viewModel: viewModel,
+                    username: session.username,
+                    onClose: { setDrawer(false) },
+                    onNewChat: {
+                        viewModel.newChat()
+                        setDrawer(false)
+                    },
+                    onOpenAccount: {
+                        setDrawer(false)
+                        onOpenAccount()
+                    }
                 )
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .frame(width: drawerWidth)
+                .frame(maxHeight: .infinity)
+                .background(Color.white.ignoresSafeArea())
+                .offset(x: drawerOpen ? 0 : -drawerWidth - 1)
             }
-
-            menuButton
-                .padding(.leading, 16)
-                .padding(.top, 16)
+            .frame(width: geo.size.width, height: geo.size.height)
         }
-        .sheet(isPresented: $showSettings) {
-            SettingsView(mode: $viewModel.mode)
+        .onAppear { hideKeyboard() }
+        .fileImporter(
+            isPresented: $showFileImporter,
+            allowedContentTypes: [.item],
+            allowsMultipleSelection: false
+        ) { result in
+            handleImport(result)
         }
         .alert(
             "Ошибка",
@@ -49,21 +64,60 @@ struct ChatView: View {
         )
     }
 
-    private var backgroundGradient: some View {
-        RadialGradient(
-            gradient: Gradient(colors: [Theme.gradientCenter, Theme.gradientMid, Theme.gradientEdge]),
-            center: UnitPoint(x: 0.33, y: 0.56),
-            startRadius: 0,
-            endRadius: 300
-        )
-        .ignoresSafeArea()
+    private var mainContent: some View {
+        VStack(spacing: 0) {
+            topBar
+
+            if viewModel.messages.isEmpty {
+                Spacer()
+                greeting
+                Spacer()
+            } else {
+                messageList
+            }
+
+            if let attachment = viewModel.pendingAttachment {
+                attachmentChip(attachment)
+            }
+
+            InputBar(
+                text: $inputText,
+                isGenerating: viewModel.isGenerating,
+                onSend: sendCurrentText,
+                onStop: viewModel.stop,
+                onAttach: { showFileImporter = true }
+            )
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .background(AppBackground().ignoresSafeArea())
+    }
+
+    private var topBar: some View {
+        HStack {
+            Button {
+                setDrawer(true)
+            } label: {
+                Image(systemName: "line.3.horizontal")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundColor(Theme.iconDefault)
+                    .frame(width: 43, height: 43)
+            }
+            .buttonStyle(.plain)
+            Spacer()
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
     }
 
     private var greeting: some View {
-        VStack(spacing: 0) {
-            logo
-            // В макете «Welcome, {name}». Поля имени пока нет, поэтому только «Welcome».
-            Text("Welcome")
+        VStack(spacing: 16) {
+            Image("HydrogenLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 96, height: 96)
+
+            Text(greetingText)
                 .font(Theme.serifBoldFont(size: 28))
                 .foregroundColor(Theme.greetingText)
                 .multilineTextAlignment(.center)
@@ -71,42 +125,8 @@ struct ChatView: View {
         }
     }
 
-    /// Логотип из Figma добавляется в Assets как «HydrogenLogo».
-    /// Пока файла нет, показывается заглушка, чтобы экран не был пустым.
-    @ViewBuilder
-    private var logo: some View {
-        if UIImage(named: "HydrogenLogo") != nil {
-            Image("HydrogenLogo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 118, height: 56)
-                .opacity(0.7)
-        } else {
-            Text("H")
-                .font(.system(size: 36, weight: .bold, design: .serif))
-                .foregroundColor(Theme.greetingText)
-                .frame(width: 118, height: 56)
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.greetingText, lineWidth: 1))
-        }
-    }
-
-    /// Кнопка 43×43 из макета (Material 3 FAB, primary container).
-    private var menuButton: some View {
-        Menu {
-            Button("Новый чат") { viewModel.clear() }
-                .disabled(viewModel.isGenerating)
-            Button("Настройки") { showSettings = true }
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 18, weight: .bold))
-                .foregroundColor(Theme.iconDefault)
-                .frame(width: 43, height: 43)
-                .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.fabFill)
-                )
-                .shadow(color: Color.black.opacity(0.3), radius: 3, x: 0, y: 1)
-                .shadow(color: Color.black.opacity(0.15), radius: 8, x: 0, y: 4)
-        }
+    private var greetingText: String {
+        session.username.map { "Welcome, \($0)" } ?? "Welcome"
     }
 
     private var messageList: some View {
@@ -119,7 +139,7 @@ struct ChatView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 72)
+                .padding(.top, 12)
                 .padding(.bottom, 12)
             }
             .onChange(of: viewModel.messages.count) { _ in
@@ -128,6 +148,35 @@ struct ChatView: View {
             .onChange(of: viewModel.messages.last?.text) { _ in
                 scrollToBottom(proxy)
             }
+        }
+    }
+
+    private func attachmentChip(_ attachment: Attachment) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "paperclip")
+            Text(attachment.name)
+                .font(.system(size: 14))
+                .lineLimit(1)
+            Spacer()
+            Button {
+                viewModel.pendingAttachment = nil
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+            }
+            .buttonStyle(.plain)
+        }
+        .foregroundColor(Theme.iconDefault)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border, lineWidth: 1))
+        .padding(.horizontal, 20)
+        .padding(.bottom, 8)
+    }
+
+    private func setDrawer(_ open: Bool) {
+        withAnimation(.easeInOut(duration: 0.25)) {
+            drawerOpen = open
         }
     }
 
@@ -142,5 +191,26 @@ struct ChatView: View {
         let text = inputText
         inputText = ""
         viewModel.send(text)
+    }
+
+    private func handleImport(_ result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            guard let url = urls.first else { return }
+            Task { @MainActor in
+                do {
+                    viewModel.pendingAttachment = try await AttachmentReader.read(url)
+                } catch {
+                    viewModel.errorMessage = error.localizedDescription
+                }
+            }
+        case .failure(let error):
+            viewModel.errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Клавиатура не должна открываться сама при запуске.
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }

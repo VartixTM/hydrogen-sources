@@ -12,13 +12,23 @@ struct MessageBubble: View {
 
             VStack(alignment: isUser ? .trailing : .leading, spacing: 6) {
                 if isUser {
-                    Text(message.text)
-                        .font(Theme.bodyFont)
-                        .foregroundColor(Theme.assistantText)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .background(Theme.userBubble)
-                        .clipShape(RoundedRectangle(cornerRadius: Theme.bubbleRadius, style: .continuous))
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let name = message.attachmentName {
+                            Label(name, systemImage: "paperclip")
+                                .font(.system(size: 13))
+                                .foregroundColor(Theme.secondaryText)
+                        }
+                        if !message.text.isEmpty {
+                            Text(message.text)
+                                .font(Theme.bodyFont)
+                                .foregroundColor(Theme.assistantText)
+                                .textSelection(.enabled)
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(Theme.userBubble)
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.bubbleRadius, style: .continuous))
                 } else {
                     if message.text.isEmpty && message.isStreaming {
                         TypingIndicator()

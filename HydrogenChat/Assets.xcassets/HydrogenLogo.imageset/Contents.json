@@ -1,6 +1,6 @@
 {
   "images" : [
-    { "idiom" : "universal" }
+    { "idiom" : "universal", "filename" : "hydrogen-logo.png" }
   ],
   "info" : { "version" : 1, "author" : "xcode" }
 }

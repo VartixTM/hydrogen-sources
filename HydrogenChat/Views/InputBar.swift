@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Карточка ввода «Ask Hydrogen» из макета: белая карточка 16pt, бордер #D9D9D9,
-/// кнопка вложения слева и кнопка отправки справа (disabled, пока поле пустое).
+/// Карточка ввода «Ask Hydrogen» из макета: вложение слева, отправка справа.
 struct InputBar: View {
     @Binding var text: String
     let isGenerating: Bool
     let onSend: () -> Void
     let onStop: () -> Void
+    let onAttach: () -> Void
 
     private var canSend: Bool {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isGenerating
@@ -14,7 +14,7 @@ struct InputBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Поле ввода. TextEditor вместо TextField(axis:), так как он доступен с iOS 15.
+            // TextEditor, а не TextField(axis:): последний доступен только с iOS 16.
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
                     Text("Ask Hydrogen")
@@ -34,14 +34,14 @@ struct InputBar: View {
             .frame(minHeight: 56, maxHeight: 130)
 
             HStack {
-                // Вложение пока не реализовано, кнопка есть в макете.
-                Button(action: {}) {
+                Button(action: onAttach) {
                     Image(systemName: "doc.badge.plus")
                         .font(.system(size: 18))
                         .foregroundColor(Theme.iconDefault)
                         .frame(width: 32, height: 32)
                 }
                 .buttonStyle(.plain)
+                .disabled(isGenerating)
 
                 Spacer()
 

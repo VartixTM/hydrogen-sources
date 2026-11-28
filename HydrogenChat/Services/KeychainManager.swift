@@ -1,16 +1,15 @@
 import Foundation
 import Security
 
-/// Хранение секретов в Keychain (kSecClassGenericPassword).
-/// Используется для пароля прокси (режим proxy) и ключа OpenRouter (режим direct).
+/// Хранение токена сессии в Keychain (kSecClassGenericPassword).
 enum KeychainManager {
     private static let service = "com.vartixtm.hydrogenchat"
 
     enum Key: String {
-        case proxyPassword = "proxy_password"
-        case openRouterKey = "openrouter_key"
+        case sessionToken = "session_token"
     }
 
+    @discardableResult
     static func save(_ value: String, for key: Key) -> Bool {
         guard let data = value.data(using: .utf8) else { return false }
         let query: [String: Any] = [
